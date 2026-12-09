@@ -26,7 +26,7 @@ import { secp256k1 as secp } from '@noble/curves/secp256k1.js';
 import { hmac } from '@noble/hashes/hmac.js';
 import { ripemd160 } from '@noble/hashes/legacy.js';
 import { sha256, sha512 } from '@noble/hashes/sha2.js';
-import { abytes, concatBytes, createView, type TArg, type TRet } from '@noble/hashes/utils.js';
+import { abytes, concatBytes, createView } from '@noble/hashes/utils.js';
 import { createBase58check } from '@scure/base';
 
 const Point = /* @__PURE__ */ (() => secp.Point)();
@@ -49,9 +49,9 @@ const BITCOIN_VERSIONS: Versions = { private: 0x0488ade4, public: 0x0488b21e };
 export const HARDENED_OFFSET: number = 0x80000000;
 const MAX_DEPTH = 0xff;
 
-const hash160 = (data: TArg<Uint8Array>) => ripemd160(sha256(data));
-const fromU32 = (data: TArg<Uint8Array>) => createView(data).getUint32(0, false);
-const toU32 = (n: number, title: string = 'number'): TRet<Uint8Array> => {
+const hash160 = (data: Uint8Array) => ripemd160(sha256(data));
+const fromU32 = (data: Uint8Array) => createView(data).getUint32(0, false);
+const toU32 = (n: number, title: string = 'number'): Uint8Array => {
   if (typeof n !== 'number')
     throw new TypeError(`"${title}" expected number, got type=${typeof n}`);
   if (!Number.isSafeInteger(n) || n < 0 || n > 2 ** 32 - 1)
@@ -60,7 +60,7 @@ const toU32 = (n: number, title: string = 'number'): TRet<Uint8Array> => {
   createView(buf).setUint32(0, n, false);
   return buf;
 };
-const validateVersions = (versions: TArg<Versions>, title: string = 'versions'): Versions => {
+const validateVersions = (versions: Versions, title: string = 'versions'): Versions => {
   if (!(typeof versions === 'object' && versions !== null))
     throw new Error('versions must be an object');
   toU32((versions as Versions).private, `${title}.private`);
