@@ -1,11 +1,11 @@
 {
   "name": "@scure/bip32",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "exports": "./index.ts",
   "imports": {
     "@noble/curves": "jsr:@noble/curves@2.5.0",
     "@noble/hashes": "jsr:@noble/hashes@2.5.0",
-    "@scure/base": "jsr:@scure/base@2.4.0"
+    "@scure/base": "jsr:@scure/base@2.5.1"
   },
   "publish": {
     "include": [
