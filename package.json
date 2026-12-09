@@ -1,6 +1,6 @@
 {
   "name": "@scure/bip32",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Secure, audited & minimal implementation of BIP32 hierarchical deterministic (HD) wallets over secp256k1",
   "files": [
     "index.js",
@@ -10,7 +10,7 @@
   "dependencies": {
     "@noble/curves": "2.5.0",
     "@noble/hashes": "2.5.0",
-    "@scure/base": "2.4.0"
+    "@scure/base": "2.5.0"
   },
   "devDependencies": {
     "@paulmillr/jsbt": "0.7.3",
