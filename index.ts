@@ -51,7 +51,7 @@ const MAX_DEPTH = 0xff;
 
 const hash160 = (data: Uint8Array) => ripemd160(sha256(data));
 const fromU32 = (data: Uint8Array) => createView(data).getUint32(0, false);
-const toU32 = (n: number, title: string = 'number'): Uint8Array => {
+const toU32 = (n: number, title: string = 'number'): Uint8Array<ArrayBuffer> => {
   if (typeof n !== 'number')
     throw new TypeError(`"${title}" expected number, got type=${typeof n}`);
   if (!Number.isSafeInteger(n) || n < 0 || n > 2 ** 32 - 1)
@@ -99,19 +99,19 @@ export class HDKey {
     }
     return fromU32(this._pubHash);
   }
-  get identifier(): Uint8Array | undefined {
+  get identifier(): Uint8Array<ArrayBuffer> | undefined {
     return this._pubHash ? Uint8Array.from(this._pubHash) : undefined;
   }
-  get pubKeyHash(): Uint8Array | undefined {
+  get pubKeyHash(): Uint8Array<ArrayBuffer> | undefined {
     return this._pubHash ? Uint8Array.from(this._pubHash) : undefined;
   }
-  get privateKey(): Uint8Array | null {
+  get privateKey(): Uint8Array<ArrayBuffer> | null {
     return this._privateKey ? Uint8Array.from(this._privateKey) : null;
   }
-  get publicKey(): Uint8Array | null {
+  get publicKey(): Uint8Array<ArrayBuffer> | null {
     return this._publicKey ? Uint8Array.from(this._publicKey) : null;
   }
-  get chainCode(): Uint8Array | null {
+  get chainCode(): Uint8Array<ArrayBuffer> | null {
     return this._chainCode ? Uint8Array.from(this._chainCode) : null;
   }
   get privateExtendedKey(): string {
@@ -318,7 +318,7 @@ export class HDKey {
     return new HDKey(opt);
   }
 
-  sign(hash: Uint8Array): Uint8Array {
+  sign(hash: Uint8Array): Uint8Array<ArrayBuffer> {
     if (!this._privateKey) {
       throw new Error('No privateKey set!');
     }
