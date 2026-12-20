@@ -191,9 +191,15 @@ export class HDKey {
     if (!opt || typeof opt !== 'object') {
       throw new Error('HDKey.constructor must not be called directly');
     }
-    const depth = opt.depth ?? 0;
-    const index = opt.index ?? 0;
-    const parentFingerprint = opt.parentFingerprint ?? 0;
+    const own = <K extends keyof HDKeyOpt>(k: K): HDKeyOpt[K] =>
+      Object.prototype.hasOwnProperty.call(opt, k) ? opt[k] : undefined;
+    const depth = own('depth') ?? 0;
+    const index = own('index') ?? 0;
+    const parentFingerprint = own('parentFingerprint') ?? 0;
+    const versions = own('versions');
+    const chainCode = own('chainCode');
+    const publicKey = own('publicKey');
+    const privateKey = own('privateKey');
     if (!Number.isSafeInteger(depth) || depth < 0 || depth > MAX_DEPTH) {
       throw new RangeError('HDKey: depth must be an integer in range 0..255');
     }
@@ -202,22 +208,22 @@ export class HDKey {
     if (depth === 0 && (index !== 0 || parentFingerprint !== 0)) {
       throw new Error('HDKey: zero depth with non-zero index/parent fingerprint');
     }
-    this.versions = opt.versions ? validateVersions(opt.versions) : BITCOIN_VERSIONS;
+    this.versions = versions ? validateVersions(versions) : BITCOIN_VERSIONS;
     this.depth = depth;
-    if (opt.chainCode) abytes(opt.chainCode, 32);
-    this._chainCode = opt.chainCode ? Uint8Array.from(opt.chainCode) : null;
+    if (chainCode) abytes(chainCode, 32);
+    this._chainCode = chainCode ? Uint8Array.from(chainCode) : null;
     this.index = index;
     this.parentFingerprint = parentFingerprint;
-    if (opt.publicKey && opt.privateKey) {
+    if (publicKey && privateKey) {
       throw new Error('HDKey: publicKey and privateKey at same time.');
     }
-    if (opt.privateKey) {
-      if (!secp.utils.isValidSecretKey(opt.privateKey)) throw new Error('Invalid private key');
+    if (privateKey) {
+      if (!secp.utils.isValidSecretKey(privateKey)) throw new Error('Invalid private key');
       // Don't alias caller-owned secret buffers.
-      this._privateKey = Uint8Array.from(opt.privateKey);
+      this._privateKey = Uint8Array.from(privateKey);
       this._publicKey = secp.getPublicKey(this._privateKey, true);
-    } else if (opt.publicKey) {
-      this._publicKey = Point.fromBytes(opt.publicKey).toBytes(true); // force compressed point
+    } else if (publicKey) {
+      this._publicKey = Point.fromBytes(publicKey).toBytes(true); // force compressed point
     } else {
       throw new Error('HDKey: no public or private key provided');
     }

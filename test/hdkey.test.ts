@@ -894,4 +894,30 @@ describe('hdkey', () => {
   });
 });
 
+it('ignore inherited Object.prototype properties in HDKey constructor', () => {
+  const seed = new Uint8Array(32).fill(1);
+  const polluted: [string, unknown][] = [
+    ['depth', 3],
+    ['index', 42],
+    ['parentFingerprint', 3],
+    ['publicKey', new Uint8Array(33)],
+  ];
+  for (const [key, value] of polluted) {
+    Object.defineProperty(Object.prototype, key, {
+      value,
+      configurable: true,
+      enumerable: false,
+      writable: true,
+    });
+    try {
+      const hd = HDKey.fromMasterSeed(seed);
+      deepStrictEqual(hd.depth, 0);
+      deepStrictEqual(hd.index, 0);
+      deepStrictEqual(hd.parentFingerprint, 0);
+    } finally {
+      delete (Object.prototype as Record<string, unknown>)[key];
+    }
+  }
+});
+
 it.runWhen(import.meta.url);
